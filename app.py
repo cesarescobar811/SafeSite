@@ -92,8 +92,7 @@ def main() -> None:
     app.setOrganizationName(NOMBRE_APP)
 
     _ruta_log = _configurar_registro()
-    sys.excepthook = _manejar_excepcion
-    threading.excepthook = _excepcion_en_hilo
+    sys.excepthook = _manejar_excepcion    threading.excepthook = _excepcion_en_hilo
     _registro.info("SafeSite iniciado. Registro en %s", _ruta_log)
 
     VentanaPrincipal = _importar_ventana()
