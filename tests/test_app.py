@@ -149,5 +149,37 @@ class PruebasDependencias(unittest.TestCase):
         self.assertIn("pip install -r requirements.txt", mensajes[0])
 
 
+class PruebasSincronizacionDeFotos(unittest.TestCase):
+    def setUp(self):
+        from safesite import config
+        from safesite.datos import base_datos
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.original = config.DB_PATH
+        config.DB_PATH = os.path.join(self.tmp.name, "prueba.db")
+        self.addCleanup(setattr, config, "DB_PATH", self.original)
+        base_datos.init_db()
+        self.registro = RegistroEnMemoria()
+        punto_entrada._registro.addHandler(self.registro)
+        punto_entrada._registro.setLevel(logging.INFO)
+        self.addCleanup(punto_entrada._registro.removeHandler, self.registro)
+
+    def test_importa_las_fotos_antiguas_a_la_base(self):
+        from safesite.datos import base_datos, imagenes
+        archivo = os.path.join(self.tmp.name, "infraccion_vieja.jpg")
+        with open(archivo, "wb") as f:
+            f.write(b"\xff\xd8foto")
+        id1 = base_datos.insertar_infraccion("Sin casco", archivo)
+        punto_entrada._sincronizar_fotos()
+        self.assertEqual(imagenes.obtener(id1), b"\xff\xd8foto")
+        self.assertTrue(any("Fotos antiguas" in m for m in self.registro.mensajes))
+
+    def test_un_fallo_no_impide_abrir_la_aplicacion(self):
+        from safesite.datos import imagenes
+        with mock.patch.object(imagenes, "sincronizar", side_effect=RuntimeError("fallo simulado")):
+            punto_entrada._sincronizar_fotos()  # no debe lanzar excepción
+        self.assertTrue(any("No se pudo sincronizar" in m for m in self.registro.mensajes))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
