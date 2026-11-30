@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from safesite.datos import imagenes
 from safesite.datos.datos_prueba import TIPOS_FALTA, pixmap_prueba
 
 
@@ -27,6 +28,7 @@ class VistaHistorial(QWidget):
         super().__init__()
         self._datos: list[dict] = []
         self._visibles: list[dict] = []
+        self._miniaturas: dict[tuple, QIcon] = {}  # evita decodificar las fotos en cada recarga
 
         raiz = QVBoxLayout(self)
         raiz.setContentsMargins(24, 20, 24, 20)
@@ -104,13 +106,40 @@ class VistaHistorial(QWidget):
 
     # ------------------------- Internos -------------------------
     @staticmethod
-    def _pixmap_de(fila: dict) -> QPixmap:
+    def _foto_real(fila: dict) -> QPixmap | None:
+        """La foto de la infracción: del archivo si existe y, si no, de la base de datos."""
         ruta = fila.get("ruta")
         if ruta and os.path.exists(ruta):
             pix = QPixmap(ruta)
             if not pix.isNull():
                 return pix
-        return pixmap_prueba(fila["tipo"])
+        datos = imagenes.obtener(fila["id"])  # foto guardada dentro de infracciones.db
+        if datos:
+            pix = QPixmap()
+            if pix.loadFromData(datos):
+                return pix
+        return None
+
+    @staticmethod
+    def _pixmap_de(fila: dict) -> QPixmap:
+        return VistaHistorial._foto_real(fila) or pixmap_prueba(fila["tipo"])
+
+    def _icono_de(self, fila: dict) -> QIcon:
+        """Miniatura de la fila; las fotos reales se guardan en memoria para recargas rápidas."""
+        clave = (fila["id"], fila.get("ruta"))
+        icono = self._miniaturas.get(clave)
+        if icono is None:
+            foto = self._foto_real(fila)
+            if foto is None:  # sin foto: imagen de prueba, sin guardarla (puede llegar después)
+                foto = pixmap_prueba(fila["tipo"])
+                clave = None
+            icono = QIcon(foto.scaled(96, 72, Qt.AspectRatioMode.KeepAspectRatio,
+                                      Qt.TransformationMode.SmoothTransformation))
+            if clave is not None:
+                if len(self._miniaturas) >= 1000:
+                    self._miniaturas.clear()
+                self._miniaturas[clave] = icono
+        return icono
 
     def _aplicar_filtro(self) -> None:
         texto = self.txt_buscar.text().strip().lower()
@@ -130,9 +159,7 @@ class VistaHistorial(QWidget):
             self.tabla.setItem(r, 1, QTableWidgetItem(fila["fecha"]))
             self.tabla.setItem(r, 2, QTableWidgetItem(fila["tipo"]))
             foto = QTableWidgetItem()
-            foto.setIcon(QIcon(self._pixmap_de(fila).scaled(
-                96, 72, Qt.AspectRatioMode.KeepAspectRatio,
-                Qt.TransformationMode.SmoothTransformation)))
+            foto.setIcon(self._icono_de(fila))
             self.tabla.setItem(r, 3, foto)
             self.tabla.setRowHeight(r, 80)
         self.lbl_total.setText(f"{len(self._visibles)} de {len(self._datos)} infracciones")
