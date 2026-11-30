@@ -4,6 +4,7 @@ Se ejecuta en un QThread para no bloquear la interfaz. Se comunica con la GUI
 únicamente mediante señales.
 """
 import os
+import sqlite3
 import time
 from datetime import datetime
 
@@ -12,7 +13,7 @@ from PyQt6.QtCore import QThread, pyqtSignal
 from PyQt6.QtGui import QImage
 
 from safesite import config
-from safesite.datos import base_datos
+from safesite.datos import base_datos, imagenes
 from safesite.nucleo.alarma import Alarma
 from safesite.nucleo.detector import DetectorEPP
 from safesite.nucleo.dibujo import dibujar
@@ -83,11 +84,22 @@ class HiloVideo(QThread):
         os.makedirs(carpeta, exist_ok=True)
         marca = datetime.now().strftime("%Y%m%d_%H%M%S")
         ruta = os.path.join(carpeta, f"infraccion_{marca}.jpg")
-        cv2.imwrite(ruta, imagen)
+
+        # Se codifica una sola vez; calidad 85 ocupa ~1/3 que la predeterminada y se ve igual.
+        codificada, buffer = cv2.imencode(".jpg", imagen, [cv2.IMWRITE_JPEG_QUALITY, 85])
+        if not codificada:
+            raise RuntimeError("No se pudo codificar la captura de la infracción")
+        jpeg = buffer.tobytes()
+        with open(ruta, "wb") as archivo:
+            archivo.write(jpeg)
 
         faltas = sorted({f for p in personas for f in p["faltas"]})
         tipo = ", ".join(faltas) if faltas else "Falta de EPP"
         id_reg = base_datos.insertar_infraccion(tipo, ruta, db_path=self._db_path)
+        try:  # la foto también va dentro de la base, para poder compartirla
+            imagenes.guardar(id_reg, jpeg, db_path=self._db_path)
+        except sqlite3.Error as exc:  # un fallo aquí no debe impedir el registro de la infracción
+            print(f"[AVISO] No se guardó la foto en la base de datos: {exc}")
         print(f"[ALERTA] #{id_reg} {tipo} -> {ruta}")
         return id_reg, tipo
 
