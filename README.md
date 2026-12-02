@@ -9,6 +9,8 @@
 Universidad Gerardo Barrios · Facultad de Ciencias y Tecnología · Ingeniería en Sistemas y Redes Informáticas
 Programación Computacional III · Segundo avance del proyecto final
 
+📄 **[Ver documento PDF del segundo avance](docs/SafeSite_Segundo_Avance.pdf)**
+
 ## Integrantes
 
 | Nombre | Carnet |
@@ -27,7 +29,7 @@ SafeSite es una aplicación de escritorio que usa una **cámara web** y **visió
 - activa una **alarma sonora continua** que se detiene cuando el equipo se regulariza;
 - guarda una **captura JPG** y registra el evento en una base de datos **SQLite** (`infracciones.db`) con id, fecha y hora, tipo de falta y ruta de la captura.
 
-Cuando se cumple la norma, el recuadro es **verde** (`EPP COMPLETO`). Está pensado para equipos **sin tarjeta gráfica dedicada** (YOLOv8n, imágenes de 320 px y salto de fotogramas) y procesa todo de forma local. La documentación completa (objetivos, delimitación, justificación de tecnologías y requerimientos) está en [`docs/SafeSite_Documento_Proyecto.pdf`](docs/SafeSite_Documento_Proyecto.pdf).
+Cuando se cumple la norma, el recuadro es **verde** (`EPP COMPLETO`). Está pensado para equipos **sin tarjeta gráfica dedicada** (YOLOv8n, imágenes de 320 px y salto de fotogramas) y procesa todo de forma local. La documentación completa (objetivos, delimitación, justificación de tecnologías y requerimientos) está en [`docs/SafeSite_Documento_Proyecto.pdf`](docs/SafeSite_Documento_Proyecto.pdf). El documento del segundo avance (introducción, funcionalidades implementadas y capturas de pantalla) está en [`docs/SafeSite_Segundo_Avance.pdf`](docs/SafeSite_Segundo_Avance.pdf).
 
 ## Funcionalidades del segundo avance
 
