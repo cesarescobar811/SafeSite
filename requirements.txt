@@ -1,6 +1,6 @@
-# SafeSite - dependencias del proyecto (Python 3.10+)
-opencv-python>=4.8
-ultralytics>=8.0
-pygame-ce>=2.4
-numpy>=1.24
-PyQt6>=6.5
+# SafeSite - dependencias (probado con Python 3.14)
+opencv-python==5.1.0.95
+ultralytics==8.4.225
+pygame-ce==2.5.8
+numpy==2.5.3
+PyQt6==6.12.1
