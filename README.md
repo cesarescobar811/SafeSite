@@ -10,6 +10,7 @@ Universidad Gerardo Barrios · Facultad de Ciencias y Tecnología · Ingeniería
 Programación Computacional III · Segundo avance del proyecto final
 
 📄 **[Ver documento PDF del segundo avance](docs/SafeSite_Segundo_Avance.pdf)**
+📘 **[Manual de usuario de SafeSite](docs/SafeSite_Manual_de_Usuario.pdf)**
 
 ## Integrantes
 
